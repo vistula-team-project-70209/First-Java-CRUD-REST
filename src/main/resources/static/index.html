@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Customer Management - Java CRUD</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #0001;
+        }
+        h1 { color: #26364a; }
+        input {
+            padding: 12px;
+            margin: 5px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        button {
+            padding: 11px 16px;
+            margin: 4px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .delete { background: #dc2626; }
+        .edit { background: #d97706; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+        th { background: #f1f5f9; }
+        #message { color: #166534; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Customer Management System</h1>
+    <p>First Java CRUD Application - Laboratory 1</p>
+
+    <h2>Add / Update Customer</h2>
+    <form id="customerForm">
+        <input type="hidden" id="customerId">
+        <input id="name" placeholder="Customer Name" required>
+        <input id="email" type="email" placeholder="Email" required>
+        <button type="submit" id="saveButton">Add Customer</button>
+        <button type="button" onclick="resetForm()">Clear</button>
+    </form>
+
+    <p id="message"></p>
+
+    <h2>Customer List</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="customerTable"></tbody>
+    </table>
+</div>
+
+<script>
+const api = '/api/customers';
+let customers = [];
+
+async function loadCustomers() {
+    try {
+        const response = await fetch(api);
+        if (!response.ok) throw new Error('Cannot load customers');
+        customers = await response.json();
+
+        const table = document.getElementById('customerTable');
+        table.replaceChildren();
+
+        customers.forEach(customer => {
+            const row = document.createElement('tr');
+
+            [customer.id, customer.name, customer.email].forEach(value => {
+                const cell = document.createElement('td');
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            const actions = document.createElement('td');
+
+            const edit = document.createElement('button');
+            edit.textContent = 'Edit';
+            edit.className = 'edit';
+            edit.onclick = () => editCustomer(customer.id);
+
+            const remove = document.createElement('button');
+            remove.textContent = 'Delete';
+            remove.className = 'delete';
+            remove.onclick = () => deleteCustomer(customer.id);
+
+            actions.append(edit, remove);
+            row.appendChild(actions);
+            table.appendChild(row);
+        });
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
+
+document.getElementById('customerForm').onsubmit = async event => {
+    event.preventDefault();
+
+    const id = document.getElementById('customerId').value;
+    const customer = {
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value
+    };
+
+    try {
+        const response = await fetch(id ? `${api}/${id}` : api, {
+            method: id ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(customer)
+        });
+
+        if (!response.ok) throw new Error('Save failed');
+
+        resetForm();
+        await loadCustomers();
+        showMessage(id ? 'Customer updated!' : 'Customer added!');
+    } catch (error) {
+        showMessage(error.message);
+    }
+};
+
+function editCustomer(id) {
+    const customer = customers.find(s => s.id === id);
+    if (!customer) return;
+
+    document.getElementById('customerId').value = customer.id;
+    document.getElementById('name').value = customer.name;
+    document.getElementById('email').value = customer.email;
+    document.getElementById('saveButton').textContent = 'Update Customer';
+    window.scrollTo(0, 0);
+}
+
+async function deleteCustomer(id) {
+    if (!confirm('Delete this customer?')) return;
+
+    try {
+        const response = await fetch(`${api}/${id}`, {
+            method: 'DELETE'
+        });
+
+        if (!response.ok) throw new Error('Delete failed');
+
+        await loadCustomers();
+        showMessage('Customer deleted!');
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
+
+function resetForm() {
+    document.getElementById('customerForm').reset();
+    document.getElementById('customerId').value = '';
+    document.getElementById('saveButton').textContent = 'Add Customer';
+}
+
+function showMessage(text) {
+    document.getElementById('message').textContent = text;
+}
+
+loadCustomers();
+</script>
+</body>
+</html>
