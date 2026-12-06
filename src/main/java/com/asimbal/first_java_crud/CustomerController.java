@@ -3,6 +3,7 @@ package com.asimbal.first_java_crud;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/customers")
@@ -23,6 +24,14 @@ public class CustomerController {
         }
 
         return repository.findAll();
+    }
+
+    @GetMapping("/statistics")
+    public Map<String, Object> getStatistics() {
+        return Map.of(
+                "totalCustomers", repository.count(),
+                "contributorStudentId", "78453"
+        );
     }
 
     @GetMapping("/{id}")
