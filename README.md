@@ -36,6 +36,7 @@ Data is reset when the application restarts.
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | /api/customers | List all customers |
+| GET | /api/customers/statistics | Current database customer count and contributor student ID |
 | GET | /api/customers/{id} | Find customer by ID |
 | POST | /api/customers | Create customer |
 | PUT | /api/customers/{id} | Update customer |
@@ -69,6 +70,26 @@ Delete a customer:
 
     curl -i -X DELETE http://localhost:8080/api/customers/1
 
+## Customer Statistics
+
+Partner contribution by student **78453**:
+
+```powershell
+Invoke-RestMethod -Uri 'http://localhost:8080/api/customers/statistics' -Method Get
+```
+
+Returns **HTTP 200 OK** with JSON (example for an empty database):
+
+```json
+{
+  "totalCustomers": 0,
+  "contributorStudentId": "78453"
+}
+```
+
+`totalCustomers` is calculated from the application database on every request
+and reflects customer creation and deletion. `contributorStudentId` is a string.
+
 ## HTTP Status Codes
 
 - 200 OK
@@ -86,4 +107,4 @@ REST API test screenshots are available in the doc directory.
 - Partner Student ID: 78453
 - Incoming Pull Request: Pending
 - Outgoing Pull Request: Pending
-- Statistics endpoint: Pending partner contribution
+- Statistics endpoint: Implemented by partner 78453 at `GET /api/customers/statistics`
